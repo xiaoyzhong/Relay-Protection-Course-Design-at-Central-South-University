@@ -1,0 +1,24 @@
+# 历史备份、仿真缓存与本地工具配置
+/90_历史备份/
+/99_仿真缓存/
+**/archive/
+**/.commandcode/
+**/slprj/
+*.slxc
+/02_单机并网实验/results/live_runs/
+/02_单机并网实验/results/live_batches/archive_*/
+/02_单机并网实验/results/live_batches/*/PSB_19工况完整结果.mat
+/02_单机并网实验/results/live_batches/*/PSB_部分工况结果.mat
+
+# LaTeX 中间文件与报告编译副本
+/10_发电机并网过程专题分析/build_*/
+/10_发电机并网过程专题分析/发电机并网过程专题分析.pdf
+*.aux
+*.bbl
+*.blg
+*.brf
+*.hd
+*.log
+*.out
+*.synctex.gz
+*.toc

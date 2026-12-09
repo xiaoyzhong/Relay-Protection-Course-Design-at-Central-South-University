@@ -1,0 +1,2 @@
+Closed,CloseTime_s,InitialVoltage_pu,InitialFrequency_Hz,InitialPhase_deg,MaxCurrent_pu,MaxSpeedDeviation_Hz,FinalP_pu,FinalQ_pu,FinalVoltage_pu,FinalFrequency_Hz,CloseDeltaU_pu,CloseDeltaF_Hz,CloseDeltaPhi_deg
+1,7.3,0.9,49.6,-25,0.677286479916409,0.4,0.57398040141002,0.162752232439501,1.04659217882153,50.0213959386072,0.000204505337529248,0.0251185288953071,-3.20041361245305

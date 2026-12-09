@@ -1,0 +1,36 @@
+\vspace*{-21.6pt}
+\begin{center}
+\zihao{-2}\heiti
+同步发电机并网暂态过程仿真与分析
+\end{center}
+\par
+\begin{center}
+\zihao{3}\heiti
+\phantomsection
+\addcontentsline{toc}{section}{摘要}
+摘要
+\end{center}
+
+本文围绕同步发电机并网过程开展电力系统保护与控制课程设计。首先建立同步发电机—无穷大电网单机 PSB 模型，研究电压幅值差、频率差和初相位差对合闸冲击电流、有功无功功率、转速和功角的影响；随后在经典 IEEE 9 节点三机系统中加入 G1 并网支路，完成同期条件批量试验、自动同期、调速器与 AVR 响应以及 Bus 5 三相短路暂态稳定性分析。仿真采用 MATLAB/Simulink Specialized Power Systems 模块，并通过 MATLAB 脚本自动配置工况、运行模型、保存数据和绘图。单机 19 工况结果表明：理想同期电流峰值约 $8.7\times10^{-4}$ A，$\Delta U=\pm10\%$ 时约为 354 A，$\Delta\phi=+20^\circ$ 时约为 942 A，说明相角差对瞬时冲击尤为敏感。增强解析理论在电压差工况的首周波 RMS 平均绝对百分误差为 5.07\%，而大相角差下采用含直流衰减分量的瞬时峰值比较更合理。IEEE 9 节点结果进一步表明，G1 扰动会传递至 G2、G3；Bus 5 三相短路的临界清除时间位于 0.15～0.20 s。最后使用相量压差、等值阻抗、RL 暂态和摆动方程解释仿真规律，并明确不同模型、基准和指标口径的适用边界。
+\par
+\bigskip
+\noindent\textbf{关键词：}同步发电机；同期并网；IEEE 9节点；Specialized Power Systems；暂态稳定性
+
+\newpage
+\vspace*{-21.6pt}
+\begin{center}
+\zihao{-2}\bfseries
+\rmfamily Power System Protection and Control Course Design
+\end{center}
+\par
+\phantomsection
+\addcontentsline{toc}{section}{ABSTRACT}
+\begin{center}
+\zihao{3}\rmfamily\bfseries
+ABSTRACT
+\end{center}
+
+This course project investigates synchronous-generator grid connection using a PSB single-machine infinite-bus model and a WSCC IEEE 9-bus three-machine model. Voltage-magnitude, frequency and phase-angle mismatches are tested automatically, together with auto-synchronizing logic, governor/AVR response and a Bus-5 three-phase-fault study. The 19-case single-machine results show that phase-angle mismatch causes the strongest instantaneous current impact. The enhanced analytical model achieves a 5.07\% mean absolute percentage error for first-cycle RMS current in the voltage-mismatch cases. In the IEEE 9-bus study, the disturbance of G1 propagates to G2 and G3, and the critical fault-clearing time lies between 0.15 s and 0.20 s. Phasor difference, RL transient and swing-equation analyses are used to explain the results and the limits of each comparison metric.
+
+\bigskip
+\noindent\textbf{Key Words:}\quad synchronous generator\quad synchronization\quad IEEE 9-bus\quad transient stability

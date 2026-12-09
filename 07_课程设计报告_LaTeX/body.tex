@@ -1,0 +1,267 @@
+\newpage\vspace*{-21.6pt}
+\section{绪论}
+\subsection{课题背景与意义}
+同步发电机并网是电力系统运行中的典型操作。并网前的电压、频率和相位匹配程度直接决定合闸冲击、电磁转矩和系统稳定性。本课程设计以 MATLAB/Simulink Specialized Power Systems 为仿真平台，先研究单机—无穷大系统，再扩展到 IEEE 9 节点三机系统。
+\subsection{主要工作}
+完成同步条件理论分析、PSB 模型仿真、IEEE 9 节点拓扑与潮流初始化、17 组不同期工况、自动同期、调速器与 AVR、Bus 5 三相短路稳定性，以及理论和仿真结果的定量比较。
+
+\section{并网理论基础}
+\subsection{同期条件与冲击电流}
+并网应满足电压幅值相等、频率相等、相序一致和相位接近\cite{Heyanzan2016}。忽略高次谐波时，两侧基波电压相量之差在等值阻抗中形成的交流电流分量可近似表示为
+\begin{equation}
+I_{\rm ac}\approx\frac{|\underline E_G-\underline U_s|}{|Z_{eq}|}.
+\end{equation}
+该式给出交流分量的数量级，并不等同于电感电流在数学意义上的 $i(0^+)$。实际首周波还会叠加由 A 相合闸点决定的非周期直流分量。
+频率差造成相角随时间漂移：
+\begin{equation}
+\Delta\phi(t)=\Delta\phi_0+360\Delta f t.
+\end{equation}
+\subsection{功率交换与暂态稳定}
+小扰动下电压差主要引起无功交换；相角差增大时有功和电磁转矩冲击增强。转子运动由摆动方程描述：
+\begin{equation}
+\frac{2H}{\omega_s}\frac{d^2\delta}{dt^2}=P_m-P_e-D\frac{d\delta}{dt}.
+\end{equation}
+\subsection{标幺基准与并网计算}
+本设计的两级模型采用各自的额定基准：IEEE 9节点系统取 $S_B=100$ MVA、$V_B=230$ kV、$f_B=50$ Hz；单机—无穷大系统按同步机额定值取 $S_B=10$ MVA、$V_B=10.5$ kV、$f_B=50$ Hz。IEEE 9节点输电侧有
+\begin{equation}
+ I_B=\frac{S_B}{\sqrt{3}V_B}=251.0\ {\rm A},\qquad Z_B=\frac{V_B^2}{S_B}=529.0\ \Omega .
+\end{equation}
+发电机侧以 $V_B=13.8$ kV 计，基准电流为 $4.184$ kA。标幺制使变压器两侧的阻抗换算和不同电压等级下的潮流比较保持一致，这也是电力系统元件参数计算和故障分析中常用的处理方法\cite{Heyanzan2016}。
+\subsection{电压幅值差的数值算例}
+为说明基本趋势，先构造一个教学算例：设并网点系统侧基波电压为 $U_s=1.00$ pu，发电机侧电压为 $E=1+\Delta U$ pu，暂不考虑相角差，并假设 $X_{eq}=0.25$ pu。该数值不作为后续PSB模型参数。则
+\begin{equation}
+ I_{pu}\approx\frac{|\Delta U|}{X_{eq}},\qquad Q_{pu}\approx\frac{U_s(E-U_s)}{X_{eq}}.
+\end{equation}
+当 $\Delta U=+0.05$ pu 时，$I_{pu}=0.20$、$Q_{pu}=0.20$，折算输电侧电流约 $50.2$ A；当 $\Delta U=-0.05$ pu 时，$I_{pu}=0.20$，无功方向反向。仿真中无功不完全对称，是因为并网点已有潮流、变压器压降和励磁动态共同叠加。
+\subsection{相角差的数值算例}
+若两侧电压幅值均为 1 pu，则相量压差为
+\begin{equation}
+ |\Delta U|=2\sin\left(\frac{|\Delta\phi|}{2}\right).
+\end{equation}
+仍采用上述教学假设 $X_{eq}=0.25$ pu，$\Delta\phi=5^\circ,10^\circ,20^\circ,30^\circ$ 时理论交流电流分别为 $0.349$、$0.697$、$1.391$ 和 $2.071$ pu。该结果仅用于说明相角差增大导致冲击增强；实际 PSB 定量比较采用模型中读取的 $X_d''$、定子电阻、线路参数和实际合闸点。
+\subsection{功角特性与有功交换}
+忽略电阻时同步机经典功角特性为
+\begin{equation}
+ P_e=\frac{EV}{X}\sin\delta .
+\end{equation}
+以 $E=V=1$ pu、$X=0.50$ pu 为例，$\delta=10^\circ,20^\circ,30^\circ$ 时 $P_e$ 分别为 $0.347$、$0.684$ 和 $1.000$ pu。小角度范围内 $P_e$ 随 $\delta$ 近似线性，超过一定角度后同步功率裕度下降，因此并网相角差不仅决定瞬时冲击，也影响后续功角振荡。
+\subsection{频率差与等待时间}
+频率差 $\Delta f=0.2$ Hz 时，相角每秒漂移 $72^\circ$；若从相位相同开始等待 $0.25$ s，合闸前相角差已达到 $18^\circ$。当 $\Delta f=0.5$ Hz、等待 $0.2$ s 时，相角漂移为 $36^\circ$。这说明自动同期装置必须同时检测频差和相角，不能只检查某一时刻的电压幅值。
+\subsection{考虑次暂态电抗和合闸点的动态计算}
+为使理论与 PSB 采用相同口径，本文进一步从同步机模块读取 $X_d''=0.23$ pu、定子电阻 $R_s=0.037875$ pu，并与线路 $R=0.08\ \Omega$、$L=6$ mH 串联。以 10 MVA、10.5 kV 为基准，有 $Z_B=11.025\ \Omega$，因此 $X_d''=2.536\ \Omega$。增强等值参数为
+\begin{equation}
+ R_{eq}=R_{line}+R_s=0.498\ \Omega,\qquad
+ L_{eq}=L_{line}+\frac{X_d''}{2\pi f}=0.01407\ {\rm H}.
+\end{equation}
+理论电流不再只由稳态相量相除，而是按实际 A 相合闸点求解
+\begin{equation}
+ L_{eq}\frac{{\rm d}i}{{\rm d}t}+R_{eq}i=u_G(t)-u_s(t),
+ \qquad \tau=\frac{L_{eq}}{R_{eq}}=0.0283\ {\rm s},
+\end{equation}
+从而保留合闸产生的指数衰减直流分量。程序直接读取每个工况的 $t_{close}$ 和合闸前波形，保证理论与仿真使用相同的 $\Delta U$、$\Delta f$、$\Delta\phi$ 和 A 相合闸点；比较指标统一为合闸后 20 ms 首周波正序基波 RMS，同时另行报告含直流分量的最大瞬时峰值。
+\subsection{摆动方程与稳定性计算}
+以惯性常数 $H=3.5$ s、$f_B=50$ Hz、$P_m-P_e=0.20$ pu 的故障初始加速状态为例，忽略阻尼时
+\begin{equation}
+ \frac{d^2\delta}{dt^2}=\frac{\omega_s}{2H}(P_m-P_e)=\frac{2\pi f_B}{2H}\times0.20=8.98\ {\rm rad/s^2}.
+\end{equation}
+故障持续 $0.10$ s 产生的附加功角约为 $0.045$ rad（$2.58^\circ$），持续 $0.20$ s 时约为 $0.180$ rad（$10.31^\circ$）。实际故障中网络拓扑切换、非线性功角特性和多机相互作用会进一步放大该偏移，所以必须用三机暂态仿真确定失步边界。
+\subsection{并网操作与继电保护联系}
+自动并列装置以电压差、频差和相角差作为合闸许可量；断路器合闸后若出现过电流、失步、逆功率或异常负序分量，应由相应保护功能闭锁或切除故障。继电保护的基本要求是选择性、速动性、灵敏性和可靠性，发电机—变压器组通常还需配置差动、定子接地、负序、失磁和逆功率等保护\cite{ZhangBaoHui2012}。本设计重点仿真同期暂态，保护配置作为课程设计的工程背景和结果判据。
+
+\section{单机—无穷大系统仿真}
+\subsection{PSB模型和参数实现}
+单机模型是本课程设计基础要求的核心。主回路由 10 MVA、10.5 kV、50 Hz 同步发电机、三相V-I测量、线路RL等值、三相断路器和10.5 kV无穷大电网组成，并包含连续 powergui、数值阻尼支路、Scope和To Workspace输出。该模型没有设置升压变压器，发电机和无穷大电网处于同一电压等级。同步机机械量输出提供 $P$、$Q$、$T_e$、$\omega$ 和 $\delta$。
+\begin{figure}[!htbp]
+\centering\includegraphics[width=.98\textwidth]{simulink_model_single_machine.png}
+\caption{单机—无穷大系统的Specialized Power Systems模型}\label{fig:single-model}
+\end{figure}
+
+断路器在 $t_{close}=0.20$ s闭合。$\Delta U$ 通过励磁电压改变；$\Delta f$ 通过初始转速偏差实现；$\Delta\phi$ 指合闸瞬间断路器两侧的实际电压相角差，脚本会扣除合闸前由频差产生的相角漂移。无穷大电网保持额定10.5 kV，并使用
+\begin{equation}
+V_f=\frac{1+\Delta U}{1+\Delta f/f_0}
+\end{equation}
+补偿转速变化对空载感应电势的交叉影响，从而使电压、频率和相角工况能够分别研究。
+
+\subsection{批量工况和指标口径}
+单机批处理共19组，扫描范围为：
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+\item 电压差：$-10\%,-5\%,0,+5\%,+10\%$；
+\item 频率差：$-0.5,-0.2,-0.1,0,+0.1,+0.2,+0.5$ Hz；
+\item 相角差：$-20^\circ,-10^\circ,0,+5^\circ,+10^\circ,+20^\circ,+30^\circ$。
+\end{itemize}
+表\ref{tab:single-results}列出代表性结果。
+\begin{table}[!htbp]
+\centering\small
+\caption{单机PSB代表性工况结果}\label{tab:single-results}
+\begin{tabular}{lrrrr}
+\toprule
+工况 & $I_{peak}$/A & $P_{peak}$/pu & $Q_{peak}$/pu & $\Delta\omega_{max}$/pu\\
+\midrule
+理想同期 & 0.00087 & 0.000001 & 0.000001 & $2.0\times10^{-8}$\\
+$\Delta U=-10\%$ & 354.23 & 0.2147 & 0.4364 & 0.00534\\
+$\Delta U=+10\%$ & 354.06 & 0.2309 & 0.4744 & 0.00711\\
+$\Delta f=-0.5$ Hz & 76.01 & 0.0929 & 0.0541 & 0.01000\\
+$\Delta f=+0.5$ Hz & 74.35 & 0.0899 & 0.0528 & 0.01000\\
+$\Delta\phi=-20^\circ$ & 1057.51 & 1.3204 & 0.9633 & 0.04308\\
+$\Delta\phi=+20^\circ$ & 941.81 & 1.0396 & 0.9001 & 0.05581\\
+$\Delta\phi=+30^\circ$ & 1353.97 & 1.5021 & 1.3144 & 0.08905\\
+\bottomrule
+\end{tabular}
+\end{table}
+$I_{peak}$ 是合闸后至仿真结束期间三相电流绝对值的最大值；$P_{peak}$、$Q_{peak}$ 和 $T_{e,peak}$ 采用相同的合闸后区间。理论比较另取合闸后20 ms首周波，提取正序基波RMS。两个指标分别回答“绝缘和开关承受的最大瞬时冲击有多大”和“首周波交流分量有多大”，不能相互替代。
+
+\subsection{典型并网波形}
+图\ref{fig:single-current}给出了相同合闸时刻下的典型三相电流。理想同期时两侧电压波形几乎重合，电流只剩数值误差；电压差主要形成无功性质的电流；频率差虽然在合闸瞬间相角经过补偿，但合闸前转速并非同步值，因而产生有功交换和转速调整；相角差直接形成较大的瞬时电压差，冲击最强，并带有明显直流偏置。
+\begin{figure}[!htbp]
+\centering\includegraphics[width=.98\textwidth]{single_machine_case_waveforms.png}
+\caption{理想同期电压重合与典型非理想工况的三相并网电流}\label{fig:single-current}
+\end{figure}
+图中理想同期子图改画断路器两侧 A 相瞬时电压：两者都是 50 Hz 正弦量且完全重合，说明“电压时变”与“压差为零”可以同时成立；空载并网电流因而理论上为零，实际全过程残差不足 1 mA。其余子图采用关于零点对称的电流纵轴，非对称包络来自合闸直流衰减分量；逐点校验满足 $i_a+i_b+i_c=0$。
+
+图\ref{fig:single-power}进一步说明不同失配量对功率的作用方向。电压偏高时 $Q$ 响应更突出；频差使 $P$ 出现较慢的机电摆动；相角差同时引起很大的 $P$、$Q$ 和电磁转矩冲击。正负工况并非完全镜像，可能与A相合闸点、定子电阻、直流分量、磁链衰减和机械反馈共同有关。
+\begin{figure}[!htbp]
+\centering\includegraphics[width=.98\textwidth]{single_machine_power_response.png}
+\caption{典型失配工况的有功和无功响应}\label{fig:single-power}
+\end{figure}
+
+\subsection{增强理论与PSB比较}
+\begin{figure}[!htbp]\centering\includegraphics[width=.98\textwidth]{single_machine_enhanced_theory_comparison.png}\caption{统一合闸条件、次暂态阻抗和指标口径后的理论与PSB比较}\label{fig:single-theory}\end{figure}
+首周波正序RMS的平均绝对百分误差在电压差工况为5.07\%，频率差工况为23.36\%，相角差工况为54.94\%。相角差RMS误差较大，可能与简化理论把次暂态电势视为恒定，而PSB同时包含磁链衰减、凸极效应、电磁转矩和端电压变化有关。若比较包含实际A相合闸点和指数直流分量的最大瞬时峰值，相角差工况平均误差为11.41\%。因此，解析模型适合说明机理和数量级，PSB结果用于评价完整综合暂态。
+
+\section{IEEE 9节点三机系统建模}
+\subsection{拓扑与仿真模型}
+系统采用经典 WSCC IEEE 9-Bus 结构，包含 Bus 1～Bus 9、G1～G3、T1～T3、Bus 5/6/8 负荷及六节点输电环网。G1 通过 T1 和 CB\_G1 接入 Bus 4，G2、G3 分别接入 Bus 7 和 Bus 9。模型和参数集中存放于工程的 models 与 src/core 目录。
+\begin{figure}[!h]\centering\includegraphics[width=.82\textwidth]{IEEE_9_Bus_System_Single_Line_Diagram.png}\caption{IEEE 9节点系统一次接线图}\label{fig:ieee9-topology}\end{figure}
+\subsection{模型初始化与验证}
+采用 SPS powergui 和潮流初始化脚本，先完成网络稳态潮流，再恢复 G1 初始断开并在 1 s 合闸，保证并网前剩余系统可运行。
+\subsection{MATLAB/Simulink 模型截图}
+图\ref{fig:ieee9-base-model}为基础 SPS 模型的顶层连接，图\ref{fig:ieee9-phasor-model}为加入三机调速反馈的相量模型，图\ref{fig:ieee9-avr-model}为 AVR 与调速器模型。截图来自本工程实际 \texttt{.slx} 文件的整页显示，模块之间的连接关系与运行脚本保持一致。
+\begin{figure}[!h]\centering\includegraphics[width=.93\textwidth]{simulink_model_base.png}\caption{IEEE 9节点基础 SPS 模型顶层截图}\label{fig:ieee9-base-model}\end{figure}
+\begin{figure}[!h]\centering\includegraphics[width=.93\textwidth]{simulink_model_phasor.png}\caption{三机相量暂态模型顶层截图}\label{fig:ieee9-phasor-model}\end{figure}
+\begin{figure}[!h]\centering\includegraphics[width=.93\textwidth]{simulink_model_avr.png}\caption{AVR与调速器控制模型顶层截图}\label{fig:ieee9-avr-model}\end{figure}
+\subsection{主要元件和参数}
+IEEE 9节点系统采用 100 MVA 标幺基准，输电网络额定电压取 230 kV，发电机经升压变压器接入高压母线。模型参数集中存放在 `ieee9\_parameters.m`，避免在多个模块中重复输入。
+\begin{table}[!h]
+\centering
+\caption{IEEE 9节点仿真模型的主要组成}
+\begin{tabular}{lll}
+\toprule
+对象 & 数量/位置 & 作用 \\
+\midrule
+同步发电机 & G1、G2、G3 & 提供机电暂态和功角状态 \\
+升压变压器 & T1、T2、T3 & 连接发电机侧与输电侧电压等级 \\
+输电线路 & 4-5、5-6、6-7、7-8、8-9、9-4 & 构成六节点环网 \\
+负荷 & Bus 5、Bus 6、Bus 8 & 消耗有功和无功功率 \\
+断路器 & CB\_G1 & 控制 G1 的投入和退出 \\
+测量模块 & 三相 V-I、功率和机器测量 & 输出电流、电压、P、Q、转速和功角 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{信号链和数据记录}
+G1 的三相电流和端电压由三相 V-I Measurement 测量，功率由电压电流乘积并经基频平均得到；同步机测量端口经 Machine Measurement Demux 分解为电磁转矩、转速和转子角。所有关键信号同时连接 Scope 和 To Workspace，仿真结束后由 MATLAB 统一计算峰值、偏差和稳定时间。
+
+\section{仿真方案与评价指标}
+\subsection{实验流程}
+每个工况均执行以下步骤：
+\begin{enumerate}[label=\arabic*.,itemsep=2pt]
+\item 读取统一参数和上一次潮流初值；
+\item 设置 $\Delta U$、$\Delta f$、$\Delta\phi$ 以及合闸时刻；
+\item 检查 G1 初始断开时 Bus 4 电压和剩余机组转速；
+\item 运行模型并保存时域数据；
+\item 提取合闸前后窗口内的峰值和稳态值；
+\item 将结果写入带日期的分类目录并生成图表。
+\end{enumerate}
+\subsection{评价指标定义}
+批处理脚本中的 $I_{peak}$、$P_{peak}$、$Q_{peak}$ 和 $T_{e,peak}$ 均取 $t\ge t_{close}$ 至仿真结束的最大绝对值，而不是固定 0.1 s 窗口；这样可以避免漏掉频差工况中稍后出现的摆动峰值。IEEE 9节点同期工况表中的转速偏差专指待并网机 G1 的 $\max|\omega_{G1}-1|$；三机最大功角差只用于故障稳定性判据。节点电压偏差以并网前稳态值为参考。若响应最终进入并持续保持在终值 $\pm5\%$ 带内，则给出稳定时间；否则记为未稳定。理论比较另行采用合闸后首个 20 ms 周波的交流对称分量 RMS，两个口径不混用。
+\subsection{仿真精度和模式选择}
+连续 EMT 模型保留三相瞬时量和断路器开断细节，但在当前同步机参数下求解刚性较强；相量模型采用基波正序等值，适用于三机功角、调速器、AVR 和故障稳定性研究。因而本报告将相量模型用于机电暂态定量比较，将连续模型作为电气连接和后续 EMT 优化基础，并在结论中明确两者的适用边界。
+\subsection{脚本化运行机制}
+工程采用“参数—模型—运行—指标—绘图”五层结构。`ieee9\_parameters.m` 集中保存系统基准、线路、负荷和机组参数；`project\_setup.m` 只把活动目录加入 MATLAB 路径；`run\_ieee9\_single\_case.m` 接收四个工况变量并调用 `sim`；批量脚本负责循环工况和统一文件命名；结果处理函数从 `logsout` 或 To Workspace 变量中提取时域序列，最后写出 CSV、MAT 和 PNG。这样可以保证单次演示和批量实验使用同一套参数，不会因手工改模块而产生隐藏差异。
+\subsection{断路器和工况变量的实现}
+G1 支路在仿真开始时保持断开，合闸时间由 `t\_close` 统一控制。电压差通过 G1 励磁参考值缩放，频率差通过初始转速偏置实现，初相角差通过 G1 初始功角参数实现。自动同期模型在此基础上增加电压、频率、相角三个比较器和 AND 逻辑，只有满足阈值且达到允许合闸时刻才向三相断路器发送闭合信号。
+\subsection{初始化合理性检查}
+运行前检查包括：powergui 是否存在且模式正确；线路和变压器端口是否全部连接；G1 断开后 Bus 4 电压是否仍有定义；G2、G3 转速是否接近 1 pu；负荷功率是否为有限值；仿真停止时间和采样步长是否满足观察窗口。运行后再检查信号长度、是否出现 NaN/Inf、断路器状态是否在预定时刻改变以及三机功角是否收敛。
+
+\section{不同同期条件的批量仿真}
+\subsection{电压、频率和相角工况}
+批量试验包括电压差 $-10\%$～$+10\%$、频率差 $-0.5$～$+0.5$ Hz 和相角差 $-20°$～$+30°$。
+\begin{figure}[!h]\centering\includegraphics[width=.82\textwidth]{ieee9_controlled_case_summary.png}\caption{IEEE 9节点不同同期条件的批量结果}\label{fig:ieee9-batch}\end{figure}
+基准工况并网电流指标约 156.9 A；相角差增大时冲击总体增强；频率差绝对值增大时转速偏差和有功振荡增强；电压差主要改变无功功率，正负方向因初始潮流、励磁状态及合闸相位而不完全对称。图\ref{fig:ieee9-batch}用于比较趋势，不能把单个点的非单调性误判为模型错误。
+\subsection{三机组响应}
+\begin{figure}[!h]\centering\includegraphics[width=.82\textwidth]{ieee9_three_machine_response.png}\caption{G1、G2、G3转速和功角响应}\label{fig:three-machine}\end{figure}
+G1 合闸引起的功率重新分配会传递至 G2、G3，体现多机系统与无穷大电网模型的区别。
+\subsection{代表性工况数据}
+\begin{table}[!h]
+\centering
+\caption{IEEE 9节点代表性同期工况仿真结果}
+\begin{tabular}{rrrrrr}
+\toprule
+$\Delta U$/pu & $\Delta f$/Hz & $\Delta\phi$/° & $I_{peak}$/A & $|Q|_{peak}$/pu & 说明 \\
+\midrule
+0 & 0 & 0 & 156.9 & 0.187 & 基准 \\
++0.10 & 0 & 0 & 204.2 & 0.247 & 电压偏高 \\
+-0.10 & 0 & 0 & 188.8 & 0.160 & 电压偏低 \\
+0 & +0.50 & 0 & 160.5 & 0.179 & 转速偏差 0.0111 pu \\
+0 & 0 & +20 & 537.2 & 0.421 & 相角超前 \\
+0 & 0 & -20 & 677.1 & 0.642 & 相角滞后 \\
+\bottomrule
+\end{tabular}
+\end{table}
+表中数值直接取当前 IEEE 9节点批量结果文件。其中 $I_{peak}$ 是相量模型输出电流幅值在合闸后的最大值，不等同于 EMT 三相瞬时电流的绝对峰值；因此该表只在同一模型、同一口径内横向比较，不与单机 EMT 表中的安培数直接比较。修订前曾误把单机结果填入 IEEE 9节点电压差行，现已按原始 CSV 更正。
+
+\section{自动同期、调速器与 AVR}
+\subsection{自动同期逻辑}
+模型采用 $|\Delta U|<0.05$ pu、$|\Delta f|<0.1$ Hz、$|\Delta\phi|<5°$ 和 $t\ge t_{close}$ 的 AND 判据，任一条件不满足均闭锁断路器。
+\subsection{控制响应与参数扫描}
+\begin{figure}[!h]\centering\includegraphics[width=.82\textwidth]{ieee9_avr_governor_response.png}\caption{调速器和 AVR 控制响应}\end{figure}
+在当前参数网格 $K_a=\{0.2,0.5,1.0\}$、$T_a=\{0.05,0.10\}$ s 中，$K_a=1.0,T_a=0.05$ s 的综合代价最小，结果仅代表当前扫描范围。
+
+\section{暂态稳定性分析}
+\subsection{Bus 5三相短路}
+\begin{figure}[!h]\centering\includegraphics[width=.82\textwidth]{ieee9_bus5_fault_response.png}\caption{Bus 5三相短路暂态响应}\end{figure}
+故障持续 0.05、0.10、0.15 s 时系统保持同步，最大三机功角差分别约 80.42°、105.72°、127.82°；持续 0.20 s 时功角差约 406.76°，判定失步，故障临界清除时间位于 0.15～0.20 s。
+\subsection{稳定判据和物理过程}
+本文采用最大三机功角差小于 180°且故障切除后功角重新收敛作为保持同步的工程判据。故障发生后 Bus 5 电压下降、输电功率降低，机械输入功率在短时间内不能同步下降，转子加速；故障切除后网络传输能力恢复，转子释放动能并产生衰减振荡。当清除过晚时，转子获得的动能超过系统可提供的减速面积，最终出现失步。
+\subsection{三机系统与单机系统的差别}
+单机—无穷大系统将电网等效为恒定电压源，其他机组的动态被隐藏；IEEE 9节点系统中 G2、G3 也会发生转速和功角变化，故障功率通过环网重新分配，Bus 4、Bus 5、Bus 7 和 Bus 9 的电压响应具有空间差异。这也是本课程设计从基础并网实验扩展到多机系统的主要意义。
+
+\section{理论与仿真比较}
+\subsection{趋势和拟合结果}
+\begin{figure}[!h]\centering\includegraphics[width=.92\textwidth]{ieee9_basic_theory_vs_simulation.png}\caption{IEEE 9节点基础理论规律与仿真比较}\label{fig:ieee9-theory}\end{figure}
+相角差与 $2\sin(|\Delta\phi|/2)$ 的趋势拟合 $R^2=0.896$；最大转速偏差与 $|\Delta f|$ 拟合 $R^2=0.936$；合闸后有符号稳态无功与 $\Delta U$ 拟合 $R^2=0.996$。这些结果验证了理论对主要物理趋势的解释能力。
+\subsection{误差来源}
+增强理论已经统一合闸时刻、合闸瞬间偏差、A 相合闸点、同步机次暂态电抗、RL 直流衰减和首周波 RMS 口径。剩余误差主要来自凸极机 $d/q$ 轴差异、次暂态磁链衰减、阻尼绕组、电磁转矩反馈和转速变化。结果表明：理论对电压差的首周波 RMS 预测较准确，对频差可给出合理量级；大相角差下若关心最大瞬时冲击，含直流分量的 RL 动态理论比恒幅首周波相量更合适。理论结果用于机理和数量级解释，PSB 用于给出完整综合动态结果。
+
+\section{并网保护与控制的工程分析}
+\subsection{并网前的同期检查}
+自动并列装置通常先进行相序检查，再测量断路器两侧电压幅值、频率和相角。相角差接近零但频差仍较大时，合闸后相角会迅速漂移；电压差满足而相角差较大时，仍可能产生较大的无功和有功冲击。因此本设计采用幅值、频率、相角三条件 AND 闭锁，符合自动同期的基本工程逻辑。
+\subsection{并网后的异常工况及保护}
+并网后若 G1 机械输入不足，可能出现逆功率；励磁异常可能引起失磁和无功倒送；三相短路或严重相间故障会导致电流急剧增大并威胁暂态稳定。按照张保会、尹项根教材的保护配置思想，发电机—变压器组可设置纵差动、定子接地、负序过电流、失磁、逆功率和失步保护。课程设计中的电流、功率、功角和转速测量量，正好可作为这些保护判据的基础输入\cite{ZhangBaoHui2012}。
+\subsection{控制环节的作用}
+调速器通过机械功率调节抑制频率偏差，AVR 通过励磁调节端电压和无功功率。仿真结果显示，调速器主要改善频率差引起的转速和有功振荡，AVR 主要改善电压扰动后的端电压和无功恢复；二者不能替代合闸前的同期检查。
+
+\section{结果可靠性、误差与改进建议}
+\subsection{结果可靠性检查}
+本工程对模型进行了以下检查：IEEE 9节点支路与标准 case9 拓扑一致；G1 断路器初始断开、1 s 合闸；批量结果均生成 CSV 和 MAT 文件；理想同期冲击低于明显相角失配工况；电压差改变无功交换；频差改变转速和功率振荡；故障清除时间增加导致功角分离增大。上述检查覆盖了模型连接、工况输入、数据输出和物理趋势四个层面。
+\subsection{误差来源和适用范围}
+仿真结果不是现场试验数据，误差可能来自 case9 参数版本、基准频率由经典 60 Hz 调整为 50 Hz、同步机初始状态、潮流初始化近似、相量模型忽略高频暂态以及简化 AVR/调速器参数。报告中的峰值适合课程设计的相对比较和规律分析，不应直接作为设备选型或保护整定值。
+\subsection{后续改进方向}
+若继续深化，可在保持现有工程结构的基础上增加 PLL 实时同期测量、标准 SPS Excitation System/PSS、离散 EMT 求解、线路保护和发电机失磁/逆功率保护逻辑，并将模型输出与现场录波格式统一。上述内容属于提高部分，不影响本报告已完成的基础实验和多机暂态分析。
+
+\section{课程设计仿真界面}
+\subsection{界面结构}
+为便于课堂演示和重复实验，工程采用 MATLAB \texttt{uifigure} 构建“同步发电机并网物理过程试验台 V2”。界面与单机 PSB 模型共用同一组工况参数和结果读取函数，提供教学近似、实际 MAT 数据回放和实时 Simulink 三种数据模式。主要页面按物理量组织为电压/电流/频率、功率/机械量、理论-仿真对比和 19 工况批量结果，避免把模型选择、运行控制和结果解释堆在同一页面。
+\begin{figure}[!h]
+\centering
+\includegraphics[width=.98\textwidth]{GridSyncBench_UI_V2.png}
+\caption{同步发电机并网物理过程试验台 V2}
+\label{fig:ui-v2}
+\end{figure}
+\subsection{主要交互功能}
+界面可设置 $\Delta U$、$\Delta f$、$\Delta\phi$、合闸时刻和仿真时长，并一键调用 PSB 模型。波形区支持播放速度、暂停、定位合闸时刻和首周波观察；理论比较页把首周波交流 RMS 与含直流偏置的瞬时峰值分开显示；批量页可运行或停止 19 工况任务，并读取带时间戳的最新结果。状态栏给出数据来源和异常提示，结果按钮可直接打开分类目录，从而保证演示过程中能够追溯“参数—模型—数据—图表”的完整链路。
+
+\section{结论与展望}
+本设计完成了从单机—无穷大系统到 IEEE 9 节点三机系统的分层建模和验证，覆盖同期条件、控制响应和暂态稳定性。修订后的结果表严格区分单机 EMT 瞬时量、理论首周波 RMS 和 IEEE 9节点相量幅值，避免不同基准与不同指标口径混用。仿真与理论在电压差—无功、频差—转速、相角差—冲击以及故障清除时间—功角稳定性方面保持一致；其中电压差首周波 RMS 平均误差为 5.07\%，大相角差下含直流分量的瞬时峰值比较更有代表性。工程文件、运行脚本、结果数据和图表均已分类保存，可通过 MATLAB UI 重复运行。
+
+\begin{center}\zihao{3}\heiti\phantomsection\addcontentsline{toc}{section}{致谢}致谢\end{center}
+感谢课程指导教师在电力系统建模、保护与控制理论方面的指导。感谢 MATLAB/\allowbreak Simulink 及 Specialized Power Systems 平台为本课程设计提供仿真支持。

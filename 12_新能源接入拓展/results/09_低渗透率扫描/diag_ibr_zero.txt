@@ -1,0 +1,26 @@
+
+===== pen = 0.050 =====
+valid=1  pSync=2.7402  pIbr=0.1301  pGen=2.8702  maxSpeedDev=6.2274e-04
+verdict=stable  fNadir=0.999954  notes=
+ibrSteady_pu=0.130089  ibrPeak_pu=0.137188  ibrSteadyQ_pu=0.000000
+  IEEE9_NE_Phasor_VRE/NE_IBR5_P_ref = 4.57292566667
+  IEEE9_NE_Phasor_VRE/NE_IBR6_P_ref = 4.57292566667
+  IEEE9_NE_Phasor_VRE/NE_IBR8_P_ref = 4.57292566667
+
+===== pen = 0.080 =====
+valid=1  pSync=2.9187  pIbr=0.2415  pGen=3.1602  maxSpeedDev=1.9411e-03
+verdict=stable  fNadir=0.998059  notes=
+ibrSteady_pu=0.241547  ibrPeak_pu=0.241622  ibrSteadyQ_pu=0.000000
+  IEEE9_NE_Phasor_VRE/NE_IBR5_P_ref = 7.31668106667
+  IEEE9_NE_Phasor_VRE/NE_IBR6_P_ref = 7.31668106667
+  IEEE9_NE_Phasor_VRE/NE_IBR8_P_ref = 7.31668106667
+
+===== pen = 0.100 =====
+valid=1  pSync=3.0381  pIbr=0.3138  pGen=3.3519  maxSpeedDev=3.4634e-03
+verdict=stable  fNadir=0.996537  notes=
+ibrSteady_pu=0.313803  ibrPeak_pu=0.313854  ibrSteadyQ_pu=-0.000000
+  IEEE9_NE_Phasor_VRE/NE_IBR5_P_ref = 9.14585133333
+  IEEE9_NE_Phasor_VRE/NE_IBR6_P_ref = 9.14585133333
+  IEEE9_NE_Phasor_VRE/NE_IBR8_P_ref = 9.14585133333
+
+DIAG_DONE

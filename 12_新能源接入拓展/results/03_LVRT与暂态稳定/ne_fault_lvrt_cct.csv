@@ -1,0 +1,4 @@
+config,CCT_s,CCT_lowerBound_s,CCT_upperBound_s,interpolation_note
+noIBR,0.182373277351626,NaN,NaN,"在 (0.15 s, 127.8 deg) 与 (0.20 s, 208.4 deg) 两点之间对 maxAngleSep(clearTime) 做线性插值求 180 deg 交点：CCT = 0.1824 s"
+ibr_lvrt,NaN,NaN,NaN,"无有效工况（未通过稳态门控），CCT 不可用"
+ibr_trip,NaN,NaN,NaN,"无有效工况（未通过稳态门控），CCT 不可用"

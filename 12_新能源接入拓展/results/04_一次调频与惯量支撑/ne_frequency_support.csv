@@ -1,0 +1,2 @@
+config,penetration,bus,loadStep_MW,tStep_s,fNadir_pu,fNadir_Hz,rocof_Hz_s,rocof_pu_s,fSteadyDev_pu,fSteadyDev_Hz,maxAngleSep_deg,minBusV_pu,wEnd_G1,wEnd_G2,wEnd_G3,valid,verdict,notes
+noIBR,0,6,5,1,0.999467525051319,49.9733762525659,0.00597482742792661,0.29874137139633,0.00330854109611511,0.165427054805756,49.9386908024972,0.920403772220614,1.00330854109609,1.00330854109646,1.00330854109548,1,stable,ok

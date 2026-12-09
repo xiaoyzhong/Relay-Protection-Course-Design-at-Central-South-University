@@ -1,0 +1,307 @@
+\documentclass[UTF8,zihao=-4,fontset=windows]{ctexart}
+\usepackage[a4paper,top=2.15cm,bottom=2.05cm,left=2.2cm,right=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb,array,multirow}
+\usepackage{xcolor,tcolorbox,enumitem,fancyhdr,hyperref,caption,subcaption,placeins}
+\usepackage{siunitx}
+\graphicspath{{figures/}}
+\definecolor{mainblue}{RGB}{25,72,117}
+\definecolor{lightblue}{RGB}{237,245,252}
+\definecolor{warm}{RGB}{191,84,36}
+\definecolor{lightwarm}{RGB}{253,244,237}
+\definecolor{green}{RGB}{45,116,85}
+\hypersetup{colorlinks=true,linkcolor=mainblue,urlcolor=mainblue}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2pt}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{电力系统保护与控制课程设计}
+\fancyhead[R]{同步发电机并网过程专题分析}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtcolorbox{plainbox}[1]{colback=lightblue,colframe=mainblue,title=#1,fonttitle=\bfseries,boxrule=.7pt,arc=1mm}
+\newtcolorbox{warnbox}[1]{colback=lightwarm,colframe=warm,title=#1,fonttitle=\bfseries,boxrule=.7pt,arc=1mm}
+\newtcolorbox{resultbox}[1]{colback=green!5,colframe=green,title=#1,fonttitle=\bfseries,boxrule=.7pt,arc=1mm}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2.0cm}
+{\zihao{2}\heiti 电力系统保护与控制课程设计\par}
+\vspace{1.1cm}
+{\zihao{0}\bfseries 同步发电机并网过程专题分析\par}
+\vspace{.6cm}
+{\zihao{3}\rmfamily Generator Synchronization: Theory, Simulation and Engineering Interpretation\par}
+\vspace{1.6cm}
+\begin{tcolorbox}[width=.88\textwidth,colback=lightblue,colframe=mainblue,boxrule=1pt,arc=1mm]
+\centering\zihao{-3}
+从“为什么产生冲击”出发，统一合闸时刻、合闸相位、等值阻抗和评价指标，\par
+解释电压差、频率差、初相角差以及多机系统中的暂态过程。
+\end{tcolorbox}
+\vfill
+{\zihao{4}配套工程：MATLAB/Simulink Specialized Power Systems\par}
+\vspace{.4cm}
+{\zihao{4}\today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{先看结论：并网实际上在“对齐”什么}
+同步发电机并网不是简单地把两个电源用开关接在一起，而是要在断路器两侧同时满足\textbf{相序一致、电压幅值接近、频率接近、相角接近}。如果存在差异，合闸后网络会用很大的电磁电流强迫两侧状态统一；电流产生电磁转矩，又反过来改变转子速度和功角。因此并网过程同时包含毫秒级电磁暂态和百毫秒至数秒的机电暂态。
+
+\begin{plainbox}{一句通俗解释}
+电压差像“两只水箱液位不同”，一接通就出现无功交换；频率差像“两个人步频不同”，相角会持续滑动；相角差像“两根高速旋转的轴位置没有对准”，合闸瞬间会产生最直接的有功和转矩冲击。
+\end{plainbox}
+
+设断路器两侧正序电压相量分别为
+\begin{equation}
+ \underline E=E\angle\delta_g,\qquad \underline U=U\angle\delta_s,
+ \qquad \Delta\phi=\delta_g-\delta_s .
+\end{equation}
+在合闸初期，以等值阻抗 $Z_{eq}=R_{eq}+jX_{eq}$ 近似，则交流对称分量为
+\begin{equation}
+ \underline I_{ac}=\frac{\underline E-\underline U}{Z_{eq}},\qquad
+ |I_{ac}|=\frac{\sqrt{E^2+U^2-2EU\cos\Delta\phi}}{|Z_{eq}|}.
+ \label{eq:current}
+\end{equation}
+式\eqref{eq:current}是三类工况的共同起点：$\Delta U$ 改变相量长度，$\Delta\phi$ 改变相量夹角，$\Delta f$ 则使夹角随时间变化。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.92\textwidth]{mechanism.png}
+\caption{三类同期偏差的相量与动态作用机理}
+\label{fig:mechanism}
+\end{figure}
+
+\section{本课程设计怎样把理论与仿真放在同一把尺子上}
+\subsection{模型层次与参数基准}
+单机模型采用 10 MVA、10.5 kV、50 Hz 基准，研究三相瞬时电流和断路器合闸细节；IEEE 9节点模型采用 100 MVA、230 kV、50 Hz 输电侧基准，研究 G1 接入后功率在 G1、G2、G3 与环网之间的重新分配。两组安培值不能直接混在同一表中比较。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.98\textwidth]{single_model.png}
+\caption{实际使用的单机无穷大系统 PSB 模型（同步机—测量—RL线路—断路器—电网）}
+\label{fig:singlemodel}
+\end{figure}
+
+\subsection{为什么必须统一六个比较条件}
+理论值与仿真值要有意义地比较，必须同时统一：
+\begin{enumerate}[leftmargin=2.4em,itemsep=2pt]
+ \item 相同的合闸时刻 $t_{close}$；
+ \item 合闸瞬间实际测得的 $\Delta U$、$\Delta f$、$\Delta\phi$；
+ \item 相同的 A 相合闸点，即系统电压瞬时相位；
+ \item 理论阻抗中包含同步机次暂态电抗 $X_d''$ 与外部线路阻抗；
+ \item 用 RL 微分方程计及直流衰减分量；
+ \item 首周波交流 RMS 与最大瞬时峰值分开评价。
+\end{enumerate}
+
+课程设计采用 $X_d''=0.23$ pu，即在单机基准下约为 $2.536\ \Omega$；合计 $R_{eq}=0.498\ \Omega$、$L_{eq}=14.07$ mH，时间常数
+\begin{equation}
+ \tau=\frac{L_{eq}}{R_{eq}}\approx 28.3\text{ ms}.
+\end{equation}
+它与 50 Hz 的一周波 20 ms 同量级，所以首周波中直流偏置不能轻易忽略。
+
+RL 暂态可写为
+\begin{equation}
+ i(t)=I_m\sin(\omega t+\alpha-\theta)
+ -I_m\sin(\alpha-\theta)e^{-t/\tau},
+ \label{eq:rl}
+\end{equation}
+其中第二项就是由合闸点决定的非周期分量。即便 $|\underline E-\underline U|$ 相同，A 相在不同电压瞬时点合闸，最大瞬时电流也可能不同。
+
+\begin{warnbox}{不要混淆三个“峰值”}
+仿真后全过程最大瞬时值用于设备冲击评价；首周波交流对称分量 RMS 用于理论相量比较；IEEE 9节点相量模型的电流幅值用于多机趋势研究。它们回答的问题不同，数值不应直接互除作为误差。
+\end{warnbox}
+
+\section{理想同期：为什么仍可能看到很小的波动}
+理想同期条件为 $\Delta U=0$、$\Delta f=0$、$\Delta\phi=0$。代入式\eqref{eq:current}，理想相量压差为零，理论冲击电流也为零。本项目的单机 PSB 仿真得到 $I_{peak}\approx8.7\times10^{-4}$ A，可视为数值求解、测量离散化和初始化误差范围内的零值。
+
+实际系统即使满足同期检查，也可能存在很小冲击，原因包括：测量滤波延迟、断路器动作时间离散性、各相触头不同期、机端电压含谐波、转速在合闸期间继续变化，以及潮流初值不完全匹配。
+
+\begin{resultbox}{课程设计中的基准意义}
+理想同期不是为了证明“电流永远为零”，而是建立比较基线。只要非理想工况显著高于该基线，并且变化方向符合理论，模型就具备分析价值。
+\end{resultbox}
+
+\section{电压幅值不匹配：主要体现为无功冲击}
+令 $\Delta f=0$、$\Delta\phi=0$，则
+\begin{equation}
+ |I_{ac}|\approx\frac{|E-U|}{|Z_{eq}|}.
+\end{equation}
+当网络以电抗为主时，电压幅值差引起的电流大致与电压相差 $90^\circ$，故主要表现为无功交换。简化功率关系为
+\begin{equation}
+ P\approx\frac{EU}{X}\sin\delta,qquad
+ Q\approx\frac{E^2-EU\cos\delta}{X}.
+\end{equation}
+在 $\delta\approx0$ 时，$P$ 很小，而 $Q$ 对 $E-U$ 敏感。机端电压偏高时发电机倾向于向系统送出无功，偏低时倾向于吸收无功；具体符号还取决于模型的功率正方向约定。
+
+单机仿真中 $\Delta U=-10\%$ 与 $+10\%$ 的 $I_{peak}$ 分别约为 354.23 A 与 354.06 A，绝对值近似对称；对应 $|Q|_{peak}$ 为 0.436 pu 与 0.474 pu，因同步机内部电势、线路压降和电磁反馈而不完全对称。首周波 RMS 理论比较的平均绝对百分误差为 5.07\%，说明电压差工况最接近恒定相量与等值阻抗假设。
+
+\section{频率不匹配：合闸前相角已经在走动}
+频差与相角的关系为
+\begin{equation}
+ \Delta\phi(t)=\Delta\phi(0)+2\pi\Delta f\,t.
+ \label{eq:slip}
+\end{equation}
+例如 $\Delta f=0.5$ Hz 时，两侧相角每秒相差 $180^\circ$。因此“初始相角设为零”不等于“合闸时相角仍为零”；必须在 $t_{close}$ 处读取实际相角。若 $t_{close}=1$ s 且没有调速修正，理论上已累积约 $180^\circ$，这会彻底改变冲击大小。
+
+合闸后，电磁功率试图把转子拉回同步速度。摆动方程为
+\begin{equation}
+ \frac{2H}{\omega_s}\frac{d^2\delta}{dt^2}=P_m-P_e-D\frac{d\delta}{dt}.
+ \label{eq:swing}
+\end{equation}
+频率偏高时转子具有额外动能，合闸后常先输出较大有功并减速；频率偏低时则可能先吸收有功并加速。单机 $\Delta f=\pm0.5$ Hz 工况的最大速度偏差约为 0.01 pu，电流峰值约 74--76 A。它低于大相角差工况，但持续的功率摆动更值得关注。
+
+\begin{plainbox}{频差工况的正确观察方式}
+先看合闸前 $\Delta\phi(t)$ 是否随时间线性漂移，再看合闸后 $P$ 与 $\omega$ 是否相互交换能量。只盯着合闸瞬间一个电流峰值，会漏掉频差的主要机电效应。
+\end{plainbox}
+
+\section{初相角不匹配：最直接的有功与转矩冲击}
+若 $E\approx U$，式\eqref{eq:current}化为
+\begin{equation}
+ |I_{ac}|\approx\frac{2U\sin(|\Delta\phi|/2)}{|Z_{eq}|}.
+\end{equation}
+在小角度范围内，$\sin(\Delta\phi/2)\approx\Delta\phi/2$，冲击近似随相角差线性增长；角度较大后必须使用正弦关系。与此同时
+\begin{equation}
+ P_e\approx\frac{EU}{X}\sin\delta,qquad
+ T_e=\frac{P_e}{\omega_m},
+\end{equation}
+所以相角差会直接产生有功和电磁转矩阶跃。
+
+本项目单机仿真中，$\Delta\phi=+20^\circ$ 时 $I_{peak}\approx941.81$ A，$\Delta\phi=-20^\circ$ 时约 1057.51 A，$+30^\circ$ 时增至约 1353.97 A。正负角并非完全镜像，主要因为 A 相合闸点改变了式\eqref{eq:rl}中的直流分量，同时同步机状态与功率正方向也具有符号效应。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.98\textwidth]{case_waveforms.png}
+\caption{理想同期电压重合与三类典型非理想工况的 G1 三相电流}
+\label{fig:currents}
+\end{figure}
+
+图\ref{fig:currents}左上子图绘制理想同期时断路器两侧 A 相瞬时电压。两者均为 50 Hz 时变量且完全重合，因此压差近似为零；本模型又处于空载待并状态，所以并网电流理论上保持为零，实际全过程残差不足 1 mA。其余三个子图绘制三相\textbf{原始瞬时电流}并使用关于零点对称的纵轴；上下包络短时不对称，是式\eqref{eq:rl}中的直流分量叠加在 50 Hz 交流量上的结果，并非三相接线错误。数据校验得到每个采样点均满足 $i_a+i_b+i_c=0$。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.98\textwidth]{power_response.png}
+\caption{典型工况下 G1 有功与无功功率响应}
+\label{fig:power}
+\end{figure}
+\FloatBarrier
+
+\section{19工况结果怎样读：看规律，不只看最大数}
+\begin{table}[htbp]
+\centering\small
+\caption{单机 PSB 代表性工况结果（全过程合闸后峰值）}
+\begin{tabular}{lrrrrr}
+\toprule
+工况 & $\Delta U$/pu & $\Delta f$/Hz & $\Delta\phi$/° & $I_{peak}$/A & $\max|\omega-1|$/pu\\
+\midrule
+理想同期 & 0 & 0 & 0 & 0.00087 & 0.00000\\
+电压偏低 & -0.10 & 0 & 0 & 354.23 & 0.00534\\
+电压偏高 & +0.10 & 0 & 0 & 354.06 & 0.00711\\
+频率偏低 & 0 & -0.50 & 0 & 76.01 & 0.01000\\
+频率偏高 & 0 & +0.50 & 0 & 74.35 & 0.01000\\
+相角滞后 & 0 & 0 & -20 & 1057.51 & 0.04308\\
+相角超前 & 0 & 0 & +20 & 941.81 & 0.05581\\
+较大相角 & 0 & 0 & +30 & 1353.97 & 0.08905\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+三组扫描各自揭示不同物理关系：电压差扫描要重点看 $Q$；频率差扫描要重点看 $\omega$、$P$ 和振荡持续时间；相角差扫描要重点看 $I$、$P$ 与 $T_e$ 的首峰。不能用单一 $I_{peak}$ 排名替代全部分析。
+
+\section{理论与仿真为什么不会完全一致}
+\begin{figure}[htbp]
+\centering\includegraphics[width=.98\textwidth]{theory_compare.png}
+\caption{统一合闸条件后的首周波理论与 PSB 结果比较}
+\label{fig:theory}
+\end{figure}
+
+本项目首周波正序 RMS 的平均绝对百分误差：电压差为 5.07\%，频率差为 23.36\%，相角差为 54.94\%；若在相角差工况比较含直流分量的最大瞬时峰值，平均误差降至 11.41\%。这并不意味着相量理论“错误”，而是说明大相角合闸时，恒幅正弦稳态假设已不能代表最危险的瞬时量。
+
+\begin{table}[htbp]
+\centering\small
+\caption{理论模型与 PSB 模型的边界}
+\begin{tabular}{p{.22\textwidth}p{.34\textwidth}p{.34\textwidth}}
+\toprule
+比较项 & 简化理论 & PSB 仿真\\
+\midrule
+同步机 & 内电势加 $X_d''$ & 含 $d/q$ 轴、磁链和电磁转矩反馈\\
+网络 & 固定 $R$、$L$ & 三相瞬时网络与断路器\\
+速度 & 首周波内常视为恒定 & 由机械方程连续变化\\
+直流分量 & 需显式加入式\eqref{eq:rl} & 由状态方程自然产生\\
+优势 & 解释趋势、数量级、参数敏感性 & 给出综合电磁与机电动态\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{resultbox}{哪个“更正确”}
+若问题是“为什么会这样、趋势是什么”，理论模型更透明；若问题是“给定模型参数和合闸点后的完整波形”，PSB 更完整。两者精度取决于研究对象和输入数据质量，而不是简单地二选一。
+\end{resultbox}
+
+\section{自动同期：把分析变成可执行闭锁逻辑}
+自动同期允许合闸的基本逻辑为
+\begin{equation}
+ \text{Close}=\bigl(|\Delta U|<0.05\bigr)\land
+ \bigl(|\Delta f|<0.1\text{ Hz}\bigr)\land
+ \bigl(|\Delta\phi|<5^\circ\bigr)\land(t\ge t_{permit}).
+\end{equation}
+工程上还需考虑断路器固有合闸时间 $t_b$。若频差不为零，应预测触头真正闭合时的相角：
+\begin{equation}
+ \Delta\phi_{pred}=\Delta\phi(t)+360^\circ\Delta f\,t_b.
+\end{equation}
+只有预测相角也落入允许区间，才发出合闸命令。这叫提前量补偿。
+
+同期检查不是并网后的保护替代品。并网后仍应关注逆功率、失磁、负序、定子接地、失步和过励磁等异常。课程设计的电流、功率、转速、功角测量正是这些保护判据的基础输入\cite{zhang}。
+
+\section{从单机无穷大系统扩展到 IEEE 9节点三机系统}
+\begin{figure}[htbp]
+\centering\includegraphics[width=.86\textwidth]{ieee9_topology.png}
+\caption{IEEE 9节点三机系统：G1 经 T1 接入 Bus 4}
+\label{fig:ieee9}
+\end{figure}
+
+单机无穷大系统假设电网电压与频率不受 G1 影响；在 IEEE 9节点系统中，G1 合闸造成的功率失衡会通过 Bus 4--9 环网传递，G2、G3 也会改变功角和速度。因此，多机模型关注的不只是 G1 的冲击，还包括节点电压空间差异、其他机组受扰和系统是否保持同步。
+
+当前相量模型的代表性结果为：理想同期 $I_{peak}=156.9$ A；$\Delta U=+10\%$ 为 204.2 A；$\Delta f=+0.5$ Hz 为 160.5 A；$\Delta\phi=+20^\circ$ 为 537.2 A，$-20^\circ$ 为 677.1 A。这里的电流是相量幅值，不应与单机 EMT 瞬时峰值直接比较。
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.96\textwidth]{ieee9_summary.png}
+\caption{IEEE 9节点不同同期条件的批量结果}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.96\textwidth]{three_machine.png}
+\caption{G1 并网后三台机组的速度和功角响应}
+\end{figure}
+\FloatBarrier
+
+\section{暂态稳定性：并上电网只是开始}
+Bus 5 三相短路时，网络电压下降，发电机电磁功率 $P_e$ 降低，而原动机机械功率 $P_m$ 来不及立即下降。由式\eqref{eq:swing}可知转子加速、功角增大。故障切除后若网络恢复得足够早，系统存在足够的减速面积吸收故障期间增加的动能；若切除过晚，则发生失步。
+
+本项目故障持续 0.05、0.10、0.15 s 时最大三机功角差分别约 80.42°、105.72°、127.82°，仍能保持同步；持续 0.20 s 时功角差约 406.76°，判定失步。因此临界清除时间位于 0.15--0.20 s。该结果是当前模型与参数下的仿真结论，不应直接作为实际保护整定值。
+
+\section{用于答辩的四层解释框架}
+面对任一波形，建议按以下顺序解释：
+\begin{enumerate}[leftmargin=2.4em,itemsep=5pt]
+ \item \textbf{输入层：}合闸瞬间的 $\Delta U$、$\Delta f$、$\Delta\phi$ 是多少？
+ \item \textbf{电气层：}相量压差通过哪个 $R+jX$ 形成电流？是否存在直流偏置？
+ \item \textbf{功率层：}电流对应的是有功还是无功交换？$P$、$Q$ 的符号如何定义？
+ \item \textbf{机械层：}电磁转矩是否使转子加速或减速？功角是否收敛？
+\end{enumerate}
+
+\begin{plainbox}{最简答辩表述}
+电压差主要驱动无功，频率差通过相角漂移形成持续的有功和速度振荡，相角差直接造成大的有功、电流和转矩冲击。理论模型给出相量差和 RL 暂态机理，PSB 模型补充同步机磁链与机械反馈，多机模型再检验扰动是否传播并影响系统稳定性。
+\end{plainbox}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.98\textwidth]{ui_v2.png}
+\caption{配套同步发电机并网物理过程试验台 V2}
+\end{figure}
+
+\section{总结}
+本课程设计形成了“理论近似—单机 EMT—多机相量—控制与稳定性”四层验证链。电压差、频率差和相角差不能只用同一个峰值指标概括；统一合闸时刻、A 相合闸点、等值次暂态阻抗和评价窗口后，理论与仿真的差异能够被明确解释。最重要的工程结论是：同期装置应在合闸前尽量消除三类偏差，并在合闸后依靠调速、励磁和保护共同维持机组及电网安全。
+
+\begin{thebibliography}{9}
+\bibitem{he} 何仰赞，温增银. 电力系统分析（上、下册）[M]. 武汉：华中科技大学出版社，2016.
+\bibitem{zhang} 张保会，尹项根. 电力系统继电保护[M]. 北京：中国电力出版社，2012.
+\bibitem{kundur} Kundur P. Power System Stability and Control[M]. New York: McGraw-Hill, 1994.
+\bibitem{mathworks} MathWorks. Simscape Electrical Specialized Power Systems Documentation[EB/OL].
+\end{thebibliography}
+\end{document}
